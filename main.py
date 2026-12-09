@@ -7,8 +7,23 @@ def mostrar_menu():
     print("5. Ver precio promedio")
     print("6. Salir")
 
+def ver_inventario(inventario):
+    if len(inventario) == 0:
+        print("El inventario está vacío.")
+        return
+
+    print("\nCódigo | Nombre | Talla | Precio | Cantidad | Aviso")
+
+    for codigo, producto in inventario.items():
+        aviso = ""
+        if producto["cantidad"] < 5:
+            aviso = "Stock bajo"
+
+        print(f"{codigo} | {producto['nombre']} | {producto['talla']} | "
+              f"{producto['precio']:.2f} | {producto['cantidad']} | {aviso}")
 
 def principal():
+    inventario = {}
     opcion = ""
 
     while opcion != "6":
@@ -23,6 +38,7 @@ def principal():
             print("Elegiste registrar una venta.")
         elif opcion == "4":
             print("Elegiste ver el inventario.")
+            ver_inventario(inventario)
         elif opcion == "5":
             print("Elegiste ver el precio promedio.")
         elif opcion == "6":
