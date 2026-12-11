@@ -49,41 +49,45 @@ def registrar_producto():
 def ingresar_unidades():
     codigo = input("Ingrese el código: ").strip().upper()
 
-    if codigo in productos:
-        cantidad = int(input("Cantidad a ingresar: "))
-
-        if cantidad > 0:
-            productos[codigo]["cantidad"] += cantidad
-            print("Unidades ingresadas correctamente.")
-        else:
-            print("Cantidad inválida.")
-    else:
+    if codigo not in productos:
         print("El producto no existe.")
+        return
+
+    cantidad = int(input("Cantidad a ingresar: "))
+
+    if cantidad <= 0:
+        print("Cantidad inválida.")
+        return
+
+    productos[codigo]["cantidad"] += cantidad
+    print("Unidades ingresadas correctamente.")
 
 
 def registrar_venta():
     codigo = input("Ingrese el código: ").strip().upper()
 
-    if codigo in productos:
-        cantidad = int(input("Cantidad a vender: "))
-
-        if cantidad <= 0:
-            print("Cantidad inválida.")
-
-        elif cantidad > productos[codigo]["cantidad"]:
-            print("No hay suficientes unidades.")
-
-        else:
-            total = productos[codigo]["precio"] * cantidad
-            productos[codigo]["cantidad"] -= cantidad
-
-            print("Venta realizada correctamente.")
-            print("Total a pagar: $", total)
-
-            if productos[codigo]["cantidad"] < 5:
-                print("¡Stock bajo!")
-    else:
+    if codigo not in productos:
         print("El producto no existe.")
+        return
+
+    cantidad = int(input("Cantidad a vender: "))
+
+    if cantidad <= 0:
+        print("Cantidad inválida.")
+        return
+
+    if cantidad > productos[codigo]["cantidad"]:
+        print("No hay suficientes unidades.")
+        return
+
+    total = productos[codigo]["precio"] * cantidad
+    productos[codigo]["cantidad"] -= cantidad
+
+    print("Venta realizada correctamente.")
+    print("Total a pagar: $", total)
+
+    if productos[codigo]["cantidad"] < 5:
+        print("¡Stock bajo!")
 
 
 def ver_inventario():
@@ -122,27 +126,22 @@ while True:
     opcion = input("Seleccione una opción: ")
 
     try:
-        if opcion == "1":
-            registrar_producto()
-
-        elif opcion == "2":
-            ingresar_unidades()
-
-        elif opcion == "3":
-            registrar_venta()
-
-        elif opcion == "4":
-            ver_inventario()
-
-        elif opcion == "5":
-            ver_promedio()
-
-        elif opcion == "6":
-            print("Gracias por utilizar el programa.")
-            break
-
-        else:
-            print("Opción inválida.")
+        match opcion:
+            case "1":
+                registrar_producto()
+            case "2":
+                ingresar_unidades()
+            case "3":
+                registrar_venta()
+            case "4":
+                ver_inventario()
+            case "5":
+                ver_promedio()
+            case "6":
+                print("Gracias por utilizar el programa.")
+                break
+            case _:
+                print("Opción inválida.")
 
     except ValueError:
         print("Debe ingresar un valor numérico válido.")
