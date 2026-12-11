@@ -1,7 +1,7 @@
 import math
 
 
-def mostrar_menu():
+def mostrarMenuInventario():
     print("\nAlmacén Deportivo\n")
     print("1. Registrar producto")
     print("2. Registrar ingreso de unidades")
@@ -11,169 +11,169 @@ def mostrar_menu():
     print("6. Salir")
 
 
-def leer_codigo():
-    codigo = input("Ingrese el código del producto: ")
-    return codigo.strip().upper()
+def solicitarCodigoProducto():
+    codigoProducto = input("Ingrese el código del producto: ")
+    return codigoProducto.strip().upper()
 
 
-def leer_numero(mensaje, es_entero, permite_cero):
-    if es_entero:
-        tipo = "un número entero"
+def solicitarValorNumerico(mensajeSolicitud, requiereEntero, aceptaCero):
+    if requiereEntero:
+        tipoEsperado = "un número entero"
     else:
-        tipo = "un número decimal"
+        tipoEsperado = "un número decimal"
 
-    if permite_cero:
-        limite = "mayor o igual a cero"
+    if aceptaCero:
+        condicionMinima = "mayor o igual a cero"
     else:
-        limite = "mayor que cero"
+        condicionMinima = "mayor que cero"
 
     while True:
-        entrada = input(mensaje)
+        datoIngresado = input(mensajeSolicitud)
 
         try:
-            if es_entero:
-                numero = int(entrada)
+            if requiereEntero:
+                valorNumerico = int(datoIngresado)
             else:
-                numero = float(entrada)
-                if not math.isfinite(numero):
-                    print("Ingrese un número finito", limite)
+                valorNumerico = float(datoIngresado)
+                if not math.isfinite(valorNumerico):
+                    print("Ingrese un número finito", condicionMinima)
                     continue
         except ValueError:
-            print("Ingrese", tipo, limite)
+            print("Ingrese", tipoEsperado, condicionMinima)
             continue
 
-        if numero > 0 or (permite_cero and numero == 0):
-            return numero
+        if valorNumerico > 0 or (aceptaCero and valorNumerico == 0):
+            return valorNumerico
 
-        print("Ingrese", tipo, limite)
+        print("Ingrese", tipoEsperado, condicionMinima)
 
 
-def registrar_producto(inventario):
-    codigo = leer_codigo()
+def registrarProductoEnInventario(productosPorCodigo):
+    codigoProducto = solicitarCodigoProducto()
 
-    if codigo == "":
+    if codigoProducto == "":
         print("El código no puede estar vacío.")
         return
 
-    if codigo in inventario:
+    if codigoProducto in productosPorCodigo:
         print("Ya existe un producto con ese código.")
         return
 
-    nombre = input("Ingrese el nombre del producto: ").strip()
-    if nombre == "":
+    nombreProducto = input("Ingrese el nombre del producto: ").strip()
+    if nombreProducto == "":
         print("El nombre no puede estar vacío.")
         return
 
-    talla = input("Ingrese la talla: ").strip()
-    if talla == "":
+    tallaProducto = input("Ingrese la talla: ").strip()
+    if tallaProducto == "":
         print("La talla no puede estar vacía.")
         return
 
-    precio = leer_numero("Ingrese el precio unitario: ",
-                         es_entero=False, permite_cero=True)
-    cantidad = leer_numero("Ingrese la cantidad inicial: ",
-                           es_entero=True, permite_cero=True)
+    precioUnitario = solicitarValorNumerico("Ingrese el precio unitario: ",
+                                            requiereEntero=False, aceptaCero=True)
+    unidadesDisponibles = solicitarValorNumerico("Ingrese la cantidad inicial: ",
+                                                 requiereEntero=True, aceptaCero=True)
 
-    inventario[codigo] = {
-        "nombre": nombre,
-        "talla": talla,
-        "precio": precio,
-        "cantidad": cantidad
+    productosPorCodigo[codigoProducto] = {
+        "nombre": nombreProducto,
+        "talla": tallaProducto,
+        "precio": precioUnitario,
+        "cantidad": unidadesDisponibles
     }
 
     print("Producto registrado correctamente.")
 
 
-def registrar_ingreso(inventario):
-    codigo = leer_codigo()
+def registrarIngresoDeUnidades(productosPorCodigo):
+    codigoProducto = solicitarCodigoProducto()
 
-    if codigo not in inventario:
+    if codigoProducto not in productosPorCodigo:
         print("No existe un producto con ese código.")
         return
 
-    unidades = leer_numero("¿Cuántas unidades ingresan? ",
-                           es_entero=True, permite_cero=False)
+    unidadesRecibidas = solicitarValorNumerico("¿Cuántas unidades ingresan? ",
+                                               requiereEntero=True, aceptaCero=False)
 
-    producto = inventario[codigo]
-    producto["cantidad"] += unidades
-    print("Cantidad disponible:", producto["cantidad"])
+    productoSeleccionado = productosPorCodigo[codigoProducto]
+    productoSeleccionado["cantidad"] += unidadesRecibidas
+    print("Cantidad disponible:", productoSeleccionado["cantidad"])
 
 
-def registrar_venta(inventario):
-    codigo = leer_codigo()
+def registrarVentaDeProducto(productosPorCodigo):
+    codigoProducto = solicitarCodigoProducto()
 
-    if codigo not in inventario:
+    if codigoProducto not in productosPorCodigo:
         print("No existe un producto con ese código.")
         return
 
-    producto = inventario[codigo]
-    unidades = leer_numero("¿Cuántas unidades desea vender? ",
-                           es_entero=True, permite_cero=False)
+    productoSeleccionado = productosPorCodigo[codigoProducto]
+    unidadesVendidas = solicitarValorNumerico("¿Cuántas unidades desea vender? ",
+                                              requiereEntero=True, aceptaCero=False)
 
-    if unidades > producto["cantidad"]:
-        print("Unidades insuficientes. Disponibles:", producto["cantidad"])
+    if unidadesVendidas > productoSeleccionado["cantidad"]:
+        print("Unidades insuficientes. Disponibles:", productoSeleccionado["cantidad"])
         return
 
-    total = producto["precio"] * unidades
-    producto["cantidad"] -= unidades
+    totalVenta = productoSeleccionado["precio"] * unidadesVendidas
+    productoSeleccionado["cantidad"] -= unidadesVendidas
 
-    print(f"Total de la venta: ${total:.2f}")
-    print("Cantidad restante:", producto["cantidad"])
+    print(f"Total de la venta: ${totalVenta:.2f}")
+    print("Cantidad restante:", productoSeleccionado["cantidad"])
 
-    if producto["cantidad"] < 5:
+    if productoSeleccionado["cantidad"] < 5:
         print("Stock bajo")
 
 
-def ver_inventario(inventario):
-    if len(inventario) == 0:
+def mostrarResumenInventario(productosPorCodigo):
+    if len(productosPorCodigo) == 0:
         print("El inventario está vacío.")
         return
 
     print("\nCódigo | Nombre | Talla | Precio | Cantidad | Aviso")
 
-    for codigo in inventario:
-        producto = inventario[codigo]
-        aviso = ""
+    for codigoProducto in productosPorCodigo:
+        productoSeleccionado = productosPorCodigo[codigoProducto]
+        alertaStock = ""
 
-        if producto["cantidad"] < 5:
-            aviso = "Stock bajo"
+        if productoSeleccionado["cantidad"] < 5:
+            alertaStock = "Stock bajo"
 
-        print(codigo, producto["nombre"], producto["talla"],
-              f"${producto['precio']:.2f}", producto["cantidad"],
-              aviso, sep=" | ")
+        print(codigoProducto, productoSeleccionado["nombre"], productoSeleccionado["talla"],
+              f"${productoSeleccionado['precio']:.2f}", productoSeleccionado["cantidad"],
+              alertaStock, sep=" | ")
 
 
-def ver_precio_promedio(inventario):
-    if len(inventario) == 0:
+def calcularPromedioDePrecios(productosPorCodigo):
+    if len(productosPorCodigo) == 0:
         print("Aún no se puede calcular el promedio. El inventario está vacío.")
         return
 
-    suma_precios = 0
-    for codigo in inventario:
-        suma_precios += inventario[codigo]["precio"]
+    totalPrecios = 0
+    for codigoProducto in productosPorCodigo:
+        totalPrecios += productosPorCodigo[codigoProducto]["precio"]
 
-    promedio = suma_precios / len(inventario)
-    print(f"Precio promedio: ${promedio:.2f}")
+    promedioPrecio = totalPrecios / len(productosPorCodigo)
+    print(f"Precio promedio: ${promedioPrecio:.2f}")
 
 
-def principal():
-    inventario = {}
+def ejecutarControlInventario():
+    productosPorCodigo = {}
 
     while True:
-        mostrar_menu()
-        opcion = input("Seleccione una opción: ").strip()
+        mostrarMenuInventario()
+        opcionSeleccionada = input("Seleccione una opción: ").strip()
 
-        match opcion:
+        match opcionSeleccionada:
             case "1":
-                registrar_producto(inventario)
+                registrarProductoEnInventario(productosPorCodigo)
             case "2":
-                registrar_ingreso(inventario)
+                registrarIngresoDeUnidades(productosPorCodigo)
             case "3":
-                registrar_venta(inventario)
+                registrarVentaDeProducto(productosPorCodigo)
             case "4":
-                ver_inventario(inventario)
+                mostrarResumenInventario(productosPorCodigo)
             case "5":
-                ver_precio_promedio(inventario)
+                calcularPromedioDePrecios(productosPorCodigo)
             case "6":
                 print("¡Gracias por usar Almacén Deportivo!")
                 break
@@ -181,4 +181,4 @@ def principal():
                 print("Opción inválida. Elija un número del 1 al 6.")
 
 
-principal()
+ejecutarControlInventario()
