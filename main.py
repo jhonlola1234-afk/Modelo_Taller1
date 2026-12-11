@@ -1,200 +1,148 @@
-import math
-
-from colorama import Fore, Style, init
-
-init(autoreset=True)
+productos = {}
 
 
-def mostrarError(mensajeError):
-    print(Fore.RED + mensajeError)
+def menu():
+    print("\n--- ALMACÉN DEPORTIVO ---")
+    print("1. Registrar producto")
+    print("2. Ingresar unidades")
+    print("3. Registrar venta")
+    print("4. Ver inventario")
+    print("5. Ver precio promedio")
+    print("6. Salir")
 
 
-def mostrarExito(mensajeExito):
-    print(Fore.GREEN + mensajeExito)
+def registrar_producto():
+    codigo = input("Ingrese el código: ").strip().upper()
 
-
-def mostrarAdvertencia(mensajeAdvertencia):
-    print(Fore.YELLOW + mensajeAdvertencia)
-
-
-def mostrarMenuInventario():
-    print(Fore.CYAN + Style.BRIGHT + "\nAlmacén Deportivo\n")
-    print(Fore.BLUE + "1." + Style.RESET_ALL + " Registrar producto")
-    print(Fore.BLUE + "2." + Style.RESET_ALL + " Registrar ingreso de unidades")
-    print(Fore.BLUE + "3." + Style.RESET_ALL + " Registrar venta")
-    print(Fore.BLUE + "4." + Style.RESET_ALL + " Ver inventario")
-    print(Fore.BLUE + "5." + Style.RESET_ALL + " Ver precio promedio")
-    print(Fore.BLUE + "6." + Style.RESET_ALL + " Salir")
-
-
-def solicitarCodigoProducto():
-    codigoProducto = input("Ingrese el código del producto: ")
-    return codigoProducto.strip().upper()
-
-
-def solicitarValorNumerico(mensajeSolicitud, requiereEntero, aceptaCero):
-    if requiereEntero:
-        tipoEsperado = "un número entero"
-    else:
-        tipoEsperado = "un número decimal"
-
-    if aceptaCero:
-        condicionMinima = "mayor o igual a cero"
-    else:
-        condicionMinima = "mayor que cero"
-
-    while True:
-        datoIngresado = input(mensajeSolicitud)
-
-        try:
-            if requiereEntero:
-                valorNumerico = int(datoIngresado)
-            else:
-                valorNumerico = float(datoIngresado)
-                if not math.isfinite(valorNumerico):
-                    mostrarError(f"Ingrese un número finito {condicionMinima}")
-                    continue
-        except ValueError:
-            mostrarError(f"Ingrese {tipoEsperado} {condicionMinima}")
-            continue
-
-        if valorNumerico > 0 or (aceptaCero and valorNumerico == 0):
-            return valorNumerico
-
-        mostrarError(f"Ingrese {tipoEsperado} {condicionMinima}")
-
-
-def registrarProductoEnInventario(productosPorCodigo):
-    codigoProducto = solicitarCodigoProducto()
-
-    if codigoProducto == "":
-        mostrarError("El código no puede estar vacío.")
+    if codigo == "":
+        print("El código no puede estar vacío.")
         return
 
-    if codigoProducto in productosPorCodigo:
-        mostrarError("Ya existe un producto con ese código.")
+    if codigo in productos:
+        print("El producto ya existe.")
         return
 
-    nombreProducto = input("Ingrese el nombre del producto: ").strip()
-    if nombreProducto == "":
-        mostrarError("El nombre no puede estar vacío.")
+    nombre = input("Ingrese el nombre: ").strip()
+    talla = input("Ingrese la talla: ").strip()
+
+    if nombre == "" or talla == "":
+        print("Debe completar todos los campos.")
         return
 
-    tallaProducto = input("Ingrese la talla: ").strip()
-    if tallaProducto == "":
-        mostrarError("La talla no puede estar vacía.")
+    precio = float(input("Ingrese el precio: "))
+    cantidad = int(input("Ingrese la cantidad: "))
+
+    if precio <= 0 or cantidad < 0:
+        print("Precio o cantidad inválidos.")
         return
 
-    precioUnitario = solicitarValorNumerico("Ingrese el precio unitario: ",
-                                            requiereEntero=False, aceptaCero=True)
-    unidadesDisponibles = solicitarValorNumerico("Ingrese la cantidad inicial: ",
-                                                 requiereEntero=True, aceptaCero=True)
-
-    productosPorCodigo[codigoProducto] = {
-        "nombre": nombreProducto,
-        "talla": tallaProducto,
-        "precio": precioUnitario,
-        "cantidad": unidadesDisponibles
+    productos[codigo] = {
+        "nombre": nombre,
+        "talla": talla,
+        "precio": precio,
+        "cantidad": cantidad
     }
 
-    mostrarExito("Producto registrado correctamente.")
+    print("Producto registrado correctamente.")
 
 
-def registrarIngresoDeUnidades(productosPorCodigo):
-    codigoProducto = solicitarCodigoProducto()
+def ingresar_unidades():
+    codigo = input("Ingrese el código: ").strip().upper()
 
-    if codigoProducto not in productosPorCodigo:
-        mostrarError("No existe un producto con ese código.")
+    if codigo in productos:
+        cantidad = int(input("Cantidad a ingresar: "))
+
+        if cantidad > 0:
+            productos[codigo]["cantidad"] += cantidad
+            print("Unidades ingresadas correctamente.")
+        else:
+            print("Cantidad inválida.")
+    else:
+        print("El producto no existe.")
+
+
+def registrar_venta():
+    codigo = input("Ingrese el código: ").strip().upper()
+
+    if codigo in productos:
+        cantidad = int(input("Cantidad a vender: "))
+
+        if cantidad <= 0:
+            print("Cantidad inválida.")
+
+        elif cantidad > productos[codigo]["cantidad"]:
+            print("No hay suficientes unidades.")
+
+        else:
+            total = productos[codigo]["precio"] * cantidad
+            productos[codigo]["cantidad"] -= cantidad
+
+            print("Venta realizada correctamente.")
+            print("Total a pagar: $", total)
+
+            if productos[codigo]["cantidad"] < 5:
+                print("¡Stock bajo!")
+    else:
+        print("El producto no existe.")
+
+
+def ver_inventario():
+    if len(productos) == 0:
+        print("El inventario está vacío.")
         return
 
-    unidadesRecibidas = solicitarValorNumerico("¿Cuántas unidades ingresan? ",
-                                               requiereEntero=True, aceptaCero=False)
+    for codigo, producto in productos.items():
+        print("\nCódigo:", codigo)
+        print("Nombre:", producto["nombre"])
+        print("Talla:", producto["talla"])
+        print("Precio: $", producto["precio"])
+        print("Cantidad:", producto["cantidad"])
 
-    productoSeleccionado = productosPorCodigo[codigoProducto]
-    productoSeleccionado["cantidad"] += unidadesRecibidas
-    mostrarExito(f"Cantidad disponible: {productoSeleccionado['cantidad']}")
+        if producto["cantidad"] < 5:
+            print("¡Stock bajo!")
 
 
-def registrarVentaDeProducto(productosPorCodigo):
-    codigoProducto = solicitarCodigoProducto()
-
-    if codigoProducto not in productosPorCodigo:
-        mostrarError("No existe un producto con ese código.")
+def ver_promedio():
+    if len(productos) == 0:
+        print("No hay productos registrados.")
         return
 
-    productoSeleccionado = productosPorCodigo[codigoProducto]
-    unidadesVendidas = solicitarValorNumerico("¿Cuántas unidades desea vender? ",
-                                              requiereEntero=True, aceptaCero=False)
+    suma = 0
 
-    if unidadesVendidas > productoSeleccionado["cantidad"]:
-        mostrarError(f"Unidades insuficientes. Disponibles: {productoSeleccionado['cantidad']}")
-        return
+    for producto in productos.values():
+        suma += producto["precio"]
 
-    totalVenta = productoSeleccionado["precio"] * unidadesVendidas
-    productoSeleccionado["cantidad"] -= unidadesVendidas
+    promedio = suma / len(productos)
 
-    mostrarExito(f"Total de la venta: ${totalVenta:.2f}")
-    print("Cantidad restante:", productoSeleccionado["cantidad"])
-
-    if productoSeleccionado["cantidad"] < 5:
-        mostrarAdvertencia("Stock bajo")
+    print("Precio promedio: $", round(promedio, 2))
 
 
-def mostrarResumenInventario(productosPorCodigo):
-    if len(productosPorCodigo) == 0:
-        mostrarAdvertencia("El inventario está vacío.")
-        return
+while True:
+    menu()
+    opcion = input("Seleccione una opción: ")
 
-    print(Fore.CYAN + Style.BRIGHT + "\nCódigo | Nombre | Talla | Precio | Cantidad | Aviso")
+    try:
+        if opcion == "1":
+            registrar_producto()
 
-    for codigoProducto in productosPorCodigo:
-        productoSeleccionado = productosPorCodigo[codigoProducto]
-        alertaStock = ""
+        elif opcion == "2":
+            ingresar_unidades()
 
-        if productoSeleccionado["cantidad"] < 5:
-            alertaStock = Fore.YELLOW + "Stock bajo"
+        elif opcion == "3":
+            registrar_venta()
 
-        print(codigoProducto, productoSeleccionado["nombre"], productoSeleccionado["talla"],
-              f"${productoSeleccionado['precio']:.2f}", productoSeleccionado["cantidad"],
-              alertaStock, sep=" | ")
+        elif opcion == "4":
+            ver_inventario()
 
+        elif opcion == "5":
+            ver_promedio()
 
-def calcularPromedioDePrecios(productosPorCodigo):
-    if len(productosPorCodigo) == 0:
-        mostrarAdvertencia("Aún no se puede calcular el promedio. El inventario está vacío.")
-        return
+        elif opcion == "6":
+            print("Gracias por utilizar el programa.")
+            break
 
-    totalPrecios = 0
-    for codigoProducto in productosPorCodigo:
-        totalPrecios += productosPorCodigo[codigoProducto]["precio"]
+        else:
+            print("Opción inválida.")
 
-    promedioPrecio = totalPrecios / len(productosPorCodigo)
-    mostrarExito(f"Precio promedio: ${promedioPrecio:.2f}")
-
-
-def ejecutarControlInventario():
-    productosPorCodigo = {}
-
-    while True:
-        mostrarMenuInventario()
-        opcionSeleccionada = input("Seleccione una opción: ").strip()
-
-        match opcionSeleccionada:
-            case "1":
-                registrarProductoEnInventario(productosPorCodigo)
-            case "2":
-                registrarIngresoDeUnidades(productosPorCodigo)
-            case "3":
-                registrarVentaDeProducto(productosPorCodigo)
-            case "4":
-                mostrarResumenInventario(productosPorCodigo)
-            case "5":
-                calcularPromedioDePrecios(productosPorCodigo)
-            case "6":
-                print(Fore.CYAN + "¡Gracias por usar Almacén Deportivo!")
-                break
-            case _:
-                mostrarError("Opción inválida. Elija un número del 1 al 6.")
-
-
-ejecutarControlInventario()
+    except ValueError:
+        print("Debe ingresar un valor numérico válido.")
